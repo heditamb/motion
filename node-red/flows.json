@@ -10,8 +10,8 @@
     {
         "id": "38a31297efabd198",
         "type": "serial-port",
-        "name": "COM5",
-        "serialport": "COM5",
+        "name": "COM3",
+        "serialport": "COM3",
         "serialbaud": "9600",
         "databits": 8,
         "parity": "none",
@@ -26,14 +26,6 @@
         "out": "char",
         "addchar": "",
         "responsetimeout": 10000
-    },
-    {
-        "id": "2038c2a50492d3db",
-        "type": "ui_tab",
-        "name": "Home",
-        "icon": "dashboard",
-        "disabled": false,
-        "hidden": false
     },
     {
         "id": "43e78d2d774c79bd",
@@ -132,36 +124,6 @@
         }
     },
     {
-        "id": "d32853ecd2a0933a",
-        "type": "ui_group",
-        "name": "Home",
-        "tab": "2038c2a50492d3db",
-        "order": 1,
-        "disp": true,
-        "width": 6,
-        "collapse": false,
-        "className": ""
-    },
-    {
-        "id": "f0159ea644bad593",
-        "type": "ui_tab",
-        "name": "Home",
-        "icon": "dashboard",
-        "disabled": false,
-        "hidden": false
-    },
-    {
-        "id": "15dc9aedb9fb3477",
-        "type": "ui_group",
-        "name": "my dashboard",
-        "tab": "f0159ea644bad593",
-        "order": 1,
-        "disp": true,
-        "width": 6,
-        "collapse": false,
-        "className": ""
-    },
-    {
         "id": "86b4a89d66784b28",
         "type": "ui_tab",
         "name": "Training",
@@ -179,35 +141,6 @@
         "width": 6,
         "collapse": false,
         "className": ""
-    },
-    {
-        "id": "092f3df59fdb372d",
-        "type": "inject",
-        "z": "558b96f211177daa",
-        "name": "",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "1",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "{\"dist\":60,\"temp\":21.5,\"hum\":45}",
-        "payloadType": "str",
-        "x": 90,
-        "y": 180,
-        "wires": [
-            [
-                "6b3f1c2ce800e608"
-            ]
-        ]
     },
     {
         "id": "6b3f1c2ce800e608",
@@ -291,11 +224,11 @@
         "width": 0,
         "height": 0,
         "gtype": "gage",
-        "title": "Vochtigheid",
-        "label": "%",
+        "title": "Thermistor raw",
+        "label": "",
         "format": "{{value}}",
         "min": 0,
-        "max": "100",
+        "max": "1023",
         "colors": [
             "#00b500",
             "#e6e600",
@@ -305,7 +238,7 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 590,
+        "x": 600,
         "y": 260,
         "wires": []
     },
@@ -314,7 +247,7 @@
         "type": "function",
         "z": "558b96f211177daa",
         "name": "function 1",
-        "func": "const dist = { payload: msg.payload.dist, topic: \"Afstand\" };\nconst temp = { payload: msg.payload.temp, topic: \"Temperatuur\" };\nconst hum = { payload: msg.payload.hum, topic: \"Vochtigheid\" };\nreturn [ dist, temp, hum];",
+        "func": "const dist = { payload: msg.payload.dist, topic: \"Afstand\" };\nconst temp = { payload: msg.payload.temp, topic: \"Temperatuur\" };\nconst raw = { payload: msg.payload.hum, topic: \"Thermistor raw\" };\nreturn [dist, temp, raw];",
         "outputs": 3,
         "timeout": 0,
         "noerr": 0,
@@ -351,7 +284,21 @@
         "wires": []
     },
     {
-        "id": "8ef3085a61e5ba98",
+        "id": "e01e639c054298c9",
+        "type": "serial in",
+        "z": "558b96f211177daa",
+        "name": "",
+        "serial": "38a31297efabd198",
+        "x": 110,
+        "y": 180,
+        "wires": [
+            [
+                "6b3f1c2ce800e608"
+            ]
+        ]
+    },
+    {
+        "id": "15a5a445ecdca0e0",
         "type": "global-config",
         "env": [],
         "modules": {
