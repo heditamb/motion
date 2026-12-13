@@ -1,161 +1,157 @@
-/*
-  Motion - stap 4
-  Leest de ultrasoon en de thermistor uit zonder delay(),
-  telt push-ups, meet de plank-tijd
-  en stuurt alles als JSON naar de computer.
-  (De DHT11 werkte niet en is vervangen door de thermistor.)
-*/
+#define TRIG_PIN 5    // via pin 5 signaal sturen nr ultrasoon
+#define ECHO_PIN 6    // via pin 6 echo laten terugkomen
+#define THERM_PIN A0  // thermistor geeft waarde van 0-1023 terug, drm analoge pin
 
-// ---------- Pinnen ----------
-#define TRIG_PIN 5
-#define ECHO_PIN 6
-#define THERM_PIN A0
+const float R_FIXED   = 10000.0;  // vaste weerstand naast thermistor
+const float R_NOMINAL = 10000.0;  // weerstand thermistor bij 25°C
+const float T_NOMINAL = 25.0;     // beginpunt 
+const float B_COEFF   = 3950.0;   // toont hoe sterk thermistor reageert op warmte
 
-// ---------- Thermistor-instellingen ----------
-const float R_FIXED   = 10000.0;  // de vaste weerstand van 10 kOhm
-const float R_NOMINAL = 10000.0;  // weerstand van de thermistor bij 25 graden
-const float T_NOMINAL = 25.0;     // die 25 graden
-const float B_COEFF   = 3950.0;   // B-waarde: hoe sterk de thermistor reageert
+const unsigned long DIST_INTERVAL  = 100;    // elke 0,1s afstand meten
+const unsigned long THERM_INTERVAL = 1000;   // elke seconde temperatuur
+const unsigned long SEND_INTERVAL  = 500;    // elke 0,5s nr laptop sturen
 
-// ---------- Timing met millis() ----------
-const unsigned long DIST_INTERVAL  = 100;   // afstand elke 0,1 s meten
-const unsigned long THERM_INTERVAL = 1000;  // temperatuur elke seconde
-const unsigned long SEND_INTERVAL  = 500;   // elke 0,5 s JSON versturen
-
-unsigned long lastDistTime  = 0;
+unsigned long lastDistTime  = 0;    // remembered laatste x dat taak gebeurd 
 unsigned long lastThermTime = 0;
 unsigned long lastSendTime  = 0;
 
-// ---------- Laatste metingen ----------
-long distanceCm = 0;
-int thermRaw = 0;         // ruwe waarde van A0 (0-1023)
-float temperature = 0;    // omgezet naar graden Celsius
+long distanceCm = 0;     // laatste gemeten afstand in cm
+int thermRaw = 0;       // ruwe getal v thermistor 0-1023
+float temperature = 0;   // temp in °C
 
-// ---------- Modus ----------
-// 0 = push-ups, 1 = plank, 2 = eigen oefening
-int mode = 0;
+int mode = 0;   // 0 = push-ups
 
-// ---------- Grenzen (in cm) ----------
-int pushLow  = 10;
-int pushHigh = 25;
-int customLow  = 15;
+int pushLow  = 10;    // onder 10cm = beneden
+int pushHigh = 25;    // boven 25cm = boven
+int customLow  = 15;   // idem, voor eigen oefening
 int customHigh = 40;
-int plankMax = 50;
-int sagLimit = 15;
+int plankMax = 50;     // dichter dan 50cm = plank
+int sagLimit = 15;     // dichter dan 15cm = heupen te veel gezakt
 
-// ---------- Reps ----------
-int reps = 0;
-bool isDown = false;
 
-// ---------- Plank ----------
-bool planking = false;
-unsigned long plankStart = 0;
-unsigned long plankSeconds = 0;
-bool hipsSag = false;
+int reps = 0;           // # herhalingen
+bool isDown = false;    // nu beneden of niet?
+
+
+bool planking = false;            // plank?
+unsigned long plankStart = 0;     // begin plank
+unsigned long plankSeconds = 0;   // tijdsduur plank
+bool hipsSag = false;             // zakken heupen? 
 
 void setup() {
   Serial.begin(9600);
-  pinMode(TRIG_PIN, OUTPUT);
-  pinMode(ECHO_PIN, INPUT);
-  pinMode(THERM_PIN, INPUT);
-  readThermistor();   // meteen een eerste meting
+  pinMode(TRIG_PIN, OUTPUT);    // trig stuurt signaal
+  pinMode(ECHO_PIN, INPUT);     // echo ontvangt signaal
+  pinMode(THERM_PIN, INPUT);    // thermistor wordt gelezen
+  readThermistor();  
 }
 
 void loop() {
-  unsigned long now = millis();
+  unsigned long now = millis();   // geeft # ms sinds arduino aanstaat, opgeslagen in now
 
-  if (now - lastDistTime >= DIST_INTERVAL) {
+  if (now - lastDistTime >= DIST_INTERVAL) { 
     lastDistTime = now;
     distanceCm = readDistance();
     updateExercise(now);
-  }
+  }  
+  // als 100ms of meer voorbij is sinds vorige meting:
+  // onthou current tijdstip, meet afstand, check welke oefening user doet
 
   if (now - lastThermTime >= THERM_INTERVAL) {
     lastThermTime = now;
     readThermistor();
   }
+    // idem maar om de seconde vr temp
 
   if (now - lastSendTime >= SEND_INTERVAL) {
     lastSendTime = now;
     sendJson();
   }
+  // om 0,5s nr laptop sturen
+
 }
 
-// Meet de afstand in cm met de ultrasoon
-long readDistance() {
-  digitalWrite(TRIG_PIN, LOW);
+long readDistance() {   // leest afstand
+  digitalWrite(TRIG_PIN, LOW);    // op low om rust te checken
   delayMicroseconds(2);
-  digitalWrite(TRIG_PIN, HIGH);
+  digitalWrite(TRIG_PIN, HIGH);   // high, ultrasoon stuurt geluid 
   delayMicroseconds(10);
-  digitalWrite(TRIG_PIN, LOW);
+  digitalWrite(TRIG_PIN, LOW);    // terug low
 
-  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000); //meet hoelang geluid onderweg was (duur high)
+                                                  // wacht max 30ms, anders nul
   if (duration == 0) {
-    return -1;
+    return -1;          // stuur -1 als niks ontvangen, return stopt
   }
-  return (duration / 2) / 29.4;
+  return (duration / 2) / 29.4;     // = afstand in cm
 }
 
-// Leest de thermistor en zet de waarde om naar graden Celsius
-void readThermistor() {
-  thermRaw = analogRead(THERM_PIN);   // stap 1: ruwe waarde 0-1023
+void readThermistor() {               // geeft niks terug
+  thermRaw = analogRead(THERM_PIN);   // leest getal van 0-1023
 
   if (thermRaw <= 0 || thermRaw >= 1023) {
-    return;   // 0 of 1023 = draad los: meting overslaan
+    return; 
   }
+  // 0 of 1023 = draad los: meting overslaan
 
-  // stap 2: ruwe waarde -> weerstand van de thermistor (in Ohm)
-  float rTherm = R_FIXED * (1023.0 / thermRaw - 1.0);
+  float rTherm = R_FIXED * (1023.0 / thermRaw - 1.0); 
+  // rekent ruw getal om nr weerstand 
 
-  // stap 3: weerstand -> temperatuur (B-formule), eerst in Kelvin
   float tempK = 1.0 / (1.0 / (T_NOMINAL + 273.15) + log(rTherm / R_NOMINAL) / B_COEFF);
-  temperature = tempK - 273.15;   // Kelvin -> Celsius
+  // rekent weerstand om nr temp in kelvin mbv log
+  temperature = tempK - 273.15;   
+  // zet kelvin om nr celsius
 }
 
-// Kiest welke oefening gecontroleerd wordt
-void updateExercise(unsigned long now) {
-  if (distanceCm < 0) {
-    return;
+void updateExercise(unsigned long now) {    
+// checkt gekozen oef & voert functie uit
+  if (distanceCm < 0) {   
+    return;   // niks, foute meting
   }
-  if (mode == 0) {
+  if (mode == 0) {         // = pushups
     countReps(pushLow, pushHigh);
-  } else if (mode == 1) {
+  } else if (mode == 1) {  // = plank
     updatePlank(now);
-  } else if (mode == 2) {
+  } else if (mode == 2) {  // custom oef
     countReps(customLow, customHigh);
   }
 }
 
-// Telt een rep als je eerst laag en daarna weer hoog bent
+
 void countReps(int low, int high) {
-  if (!isDown && distanceCm <= low) {
+// telt rep eerst laag, dan hoog
+  if (!isDown && distanceCm <= low) {   // nr beneden gekomen
     isDown = true;
-  } else if (isDown && distanceCm >= high) {
+  } else if (isDown && distanceCm >= high) {  // terug boven
     isDown = false;
-    reps++;
+    reps++;   // +1 rep
   }
 }
 
-// Meet hoe lang je in plank ligt en of je heupen zakken
-void updatePlank(unsigned long now) {
-  if (distanceCm <= plankMax) {
-    if (!planking) {
+void updatePlank(unsigned long now) {   
+// meet tijdsduur plank & of heupen zakken
+  if (distanceCm <= plankMax) {   // in plank
+    if (!planking) {              // plank net begonnen
       planking = true;
-      plankStart = now;
+      plankStart = now;           // starttijd begint
     }
-    plankSeconds = (now - plankStart) / 1000;
-    hipsSag = distanceCm < sagLimit;
-  } else {
+    plankSeconds = (now - plankStart) / 1000; // tijd in s
+
+    if (distanceCm < sagLimit) {    // te laag, heupen zakken
+      hipsSag = true;
+    } else {
+      hipsSag = false;
+    }
+  } else {              // staat recht
     planking = false;
     hipsSag = false;
   }
 }
 
-// Stuurt één JSON-lijn, bv.
-// {"dist":23,"raw":520,"temp":21.5,"mode":0,"reps":5,"plank":0,"sag":0}
+// stuurt waarden in 1 regel nr laptop
 void sendJson() {
   if (distanceCm < 0) {
-    return;
+    return;   // fout, stuurt dan niks
   }
   Serial.print("{\"dist\":");
   Serial.print(distanceCm);
@@ -170,6 +166,10 @@ void sendJson() {
   Serial.print(",\"plank\":");
   Serial.print(plankSeconds);
   Serial.print(",\"sag\":");
-  Serial.print(hipsSag ? 1 : 0);
+  if (hipsSag == true) { 
+    Serial.print(1);    // heupen zakken
+  } else {
+    Serial.print(0);    // goede posture
+  }
   Serial.println("}");
 }
