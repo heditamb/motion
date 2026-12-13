@@ -1,6 +1,7 @@
 #define TRIG_PIN 5    // via pin 5 signaal sturen nr ultrasoon
 #define ECHO_PIN 6    // via pin 6 echo laten terugkomen
 #define THERM_PIN A0  // thermistor geeft waarde van 0-1023 terug, drm analoge pin
+#define BUZZER_PIN 3   // via pin 3 buzzer
 
 const float R_FIXED   = 10000.0;  // vaste weerstand naast thermistor
 const float R_NOMINAL = 10000.0;  // weerstand thermistor bij 25°C
@@ -43,6 +44,7 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);    // trig stuurt signaal
   pinMode(ECHO_PIN, INPUT);     // echo ontvangt signaal
   pinMode(THERM_PIN, INPUT);    // thermistor wordt gelezen
+  pinMode(BUZZER_PIN, OUTPUT);  // buzzer maakt geluid
   readThermistor();  
 }
 
@@ -125,6 +127,7 @@ void countReps(int low, int high) {
   } else if (isDown && distanceCm >= high) {  // terug boven
     isDown = false;
     reps++;   // +1 rep
+    tone(BUZZER_PIN, 1500, 80);   // kort hoog piepje bij elke rep
   }
 }
 
@@ -139,6 +142,7 @@ void updatePlank(unsigned long now) {
 
     if (distanceCm < sagLimit) {    // te laag, heupen zakken
       hipsSag = true;
+      tone(BUZZER_PIN, 300, 200);   // laag geluid wnr heupen zakken
     } else {
       hipsSag = false;
     }
