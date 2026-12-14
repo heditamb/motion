@@ -10,13 +10,15 @@ const float B_COEFF   = 3950.0;   // toont hoe sterk thermistor reageert op warm
 
 const unsigned long DIST_INTERVAL  = 100;    // elke 0,1s afstand meten
 const unsigned long THERM_INTERVAL = 1000;   // elke seconde temperatuur
-const unsigned long SEND_INTERVAL  = 500;    // elke 0,5s nr laptop sturen
+const unsigned long SEND_INTERVAL  = 200;    // elke 0,2s nr laptop sturen
 
 unsigned long lastDistTime  = 0;    // remembered laatste x dat taak gebeurd 
 unsigned long lastThermTime = 0;
 unsigned long lastSendTime  = 0;
 
 long distanceCm = 0;     // laatste gemeten afstand in cm
+long prevReading = 0;    // vorige meting
+int glitches = 0;      // # ignored foute metingen
 int thermRaw = 0;       // ruwe getal v thermistor 0-1023
 float temperature = 0;   // temp in °C
 
@@ -31,6 +33,7 @@ int sagLimit = 15;     // dichter dan 15cm = heupen te veel gezakt
 
 
 int reps = 0;           // # herhalingen
+unsigned long lastRepTime = 0; // wnr vorige rep geteld
 bool isDown = false;    // nu beneden of niet?
 
 
@@ -53,8 +56,17 @@ void loop() {
 
   if (now - lastDistTime >= DIST_INTERVAL) { 
     lastDistTime = now;
-    distanceCm = readDistance();
-    updateExercise(now);
+    
+    long reading = readDistance();
+    // pas aanvaarden als ong gelijk is met vorige
+    if (reading >= 0 && abs(reading - prevReading) <= 30) {
+      distanceCm = reading;
+      updateExercise(now);
+    } else {
+      glitches++;
+    }
+    prevReading = reading;
+
   }  
   // als 100ms of meer voorbij is sinds vorige meting:
   // onthou current tijdstip, meet afstand, check welke oefening user doet
@@ -69,7 +81,7 @@ void loop() {
     lastSendTime = now;
     sendJson();
   }
-  // om 0,5s nr laptop sturen
+  // om 0,2s nr laptop sturen
 
 }
 
@@ -111,23 +123,26 @@ void updateExercise(unsigned long now) {
     return;   // niks, foute meting
   }
   if (mode == 0) {         // = pushups
-    countReps(pushLow, pushHigh);
+    countReps(pushLow, pushHigh, now);
   } else if (mode == 1) {  // = plank
     updatePlank(now);
   } else if (mode == 2) {  // custom oef
-    countReps(customLow, customHigh);
+    countReps(customLow, customHigh, now);
   }
 }
 
 
-void countReps(int low, int high) {
+void countReps(int low, int high, unsigned long now) {
 // telt rep eerst laag, dan hoog
-  if (!isDown && distanceCm <= low) {   // nr beneden gekomen
+  if (isDown == false && distanceCm <= low) {   // nr beneden gekomen
     isDown = true;
-  } else if (isDown && distanceCm >= high) {  // terug boven
+  } else if (isDown == true && distanceCm >= high) {  // terug boven
     isDown = false;
-    reps++;   // +1 rep
-    tone(BUZZER_PIN, 1500, 80);   // kort hoog piepje bij elke rep
+    if (now - lastRepTime >= 400) {
+      reps++;   // +1 rep
+      tone(BUZZER_PIN, 1500, 80);   // kort hoog piepje bij elke rep
+      lastRepTime = now;
+    }
   }
 }
 
@@ -175,5 +190,7 @@ void sendJson() {
   } else {
     Serial.print(0);    // goede posture
   }
+  Serial.print(",\"glitch\":");
+  Serial.print(glitches);
   Serial.println("}");
 }
