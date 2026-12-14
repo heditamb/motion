@@ -2,6 +2,7 @@
 #define ECHO_PIN 6    // via pin 6 echo laten terugkomen
 #define THERM_PIN A0  // thermistor geeft waarde van 0-1023 terug, drm analoge pin
 #define BUZZER_PIN 3   // via pin 3 buzzer
+#define BUTTON_PIN 4  // via pin 4 drukknop
 
 const float R_FIXED   = 10000.0;  // vaste weerstand naast thermistor
 const float R_NOMINAL = 10000.0;  // weerstand thermistor bij 25°C
@@ -30,6 +31,8 @@ int customLow  = 15;   // idem, voor eigen oefening
 int customHigh = 40;
 int plankMax = 50;     // dichter dan 50cm = plank
 int sagLimit = 15;     // dichter dan 15cm = heupen te veel gezakt
+int lastButtonState = HIGH;  // vorige toestand knop (HIGH = niet ingedrukt)
+unsigned long lastButtonTime = 0;  // wnr laatst ingedrukt
 
 
 int reps = 0;   // # herhalingen
@@ -50,6 +53,7 @@ void setup() {
   pinMode(ECHO_PIN, INPUT);     // echo ontvangt signaal
   pinMode(THERM_PIN, INPUT);    // thermistor wordt gelezen
   pinMode(BUZZER_PIN, OUTPUT);  // buzzer maakt geluid
+  pinMode(BUTTON_PIN, INPUT_PULLUP); // knop met ingebouwde weerstand
   readThermistor();  
 }
 
@@ -57,6 +61,8 @@ void loop() {
   unsigned long now = millis();   // geeft # ms sinds arduino aanstaat, opgeslagen in now
   
   readCommand();     // checken Node-RED
+
+  readButton(now);  // knop checken
 
   if (now - lastDistTime >= DIST_INTERVAL) { 
     lastDistTime = now;
@@ -146,7 +152,7 @@ void countReps(int low, int high, unsigned long now) {
       reps++;   // +1 rep
       tone(BUZZER_PIN, 1500, 80);   // kort hoog piepje bij elke rep
       if (reps == goal) {
-      tone(BUZZER_PIN, 2000, 600);   // lange hoge toon = doel bereikt
+        tone(BUZZER_PIN, 2000, 600);   // lange hoge toon = doel bereikt
       }
       lastRepTime = now;
     }
@@ -242,4 +248,21 @@ void resetExercise() {
   plankSeconds = 0;
   hipsSag = false;
   glitches = 0;
+}
+
+void readButton(unsigned long now) {
+// wisselt modus als knop net is ingedrukt
+  int state = digitalRead(BUTTON_PIN);  // LOW = ingedrukt
+
+// net ingedrukt & niet binnen 200ms v vorige keer
+  if (state == LOW && lastButtonState == HIGH && now - lastButtonTime > 200) {
+    mode++;           // volgende modus
+    if (mode > 2) {     
+      mode = 0;       // na 2 terug nr 0
+    }
+    resetExercise();   // nieuwe oef, reset nr 0
+    tone(BUZZER_PIN, 1000, 50);     // korte klik
+    lastButtonTime = now;
+  }
+  lastButtonState = state;  // onthouden vr next time
 }
