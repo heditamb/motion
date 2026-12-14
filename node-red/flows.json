@@ -24,7 +24,7 @@
         "newline": "\\n",
         "bin": "false",
         "out": "char",
-        "addchar": "",
+        "addchar": "\\n",
         "responsetimeout": 10000
     },
     {
@@ -174,6 +174,25 @@
         "type": "ui_group",
         "name": "Live",
         "tab": "86b4a89d66784b28",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "eda156af37b10a98",
+        "type": "ui_tab",
+        "name": "Instellingen",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "16d2b9ec0217a98c",
+        "type": "ui_group",
+        "name": "Bediening ",
+        "tab": "eda156af37b10a98",
         "order": 1,
         "disp": true,
         "width": 6,
@@ -738,7 +757,317 @@
         "wires": []
     },
     {
-        "id": "3b1eb442f8efb2ec",
+        "id": "b9555b3ec56c07ef",
+        "type": "serial out",
+        "z": "558b96f211177daa",
+        "name": "",
+        "serial": "38a31297efabd198",
+        "x": 1650,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "db695c08110a0d3f",
+        "type": "ui_button",
+        "z": "558b96f211177daa",
+        "name": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Push-ups",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "MODE:0",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1300,
+        "y": 240,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "8ce5f90f4cfbb943",
+        "type": "ui_button",
+        "z": "558b96f211177daa",
+        "name": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Plank",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "MODE:1",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1310,
+        "y": 280,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "e1d258be5b6f78ce",
+        "type": "ui_button",
+        "z": "558b96f211177daa",
+        "name": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Eigen oefening",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "MODE:2",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1280,
+        "y": 320,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "6908124485d1e25f",
+        "type": "ui_button",
+        "z": "558b96f211177daa",
+        "name": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Reset",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "RESET",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1310,
+        "y": 360,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "8331043f6fee5ba7",
+        "type": "ui_slider",
+        "z": "558b96f211177daa",
+        "name": "",
+        "label": "Lage grens (cm)",
+        "tooltip": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "3",
+        "max": "30",
+        "step": 1,
+        "className": "",
+        "x": 1280,
+        "y": 500,
+        "wires": [
+            [
+                "01259b0e5871674c"
+            ]
+        ]
+    },
+    {
+        "id": "dac7ea900195d422",
+        "type": "ui_slider",
+        "z": "558b96f211177daa",
+        "name": "",
+        "label": "Hoge grens (cm)",
+        "tooltip": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "10",
+        "max": "60",
+        "step": 1,
+        "className": "",
+        "x": 1270,
+        "y": 540,
+        "wires": [
+            [
+                "3e7aeb8a73f7ed57"
+            ]
+        ]
+    },
+    {
+        "id": "6e52b5ea35d566e4",
+        "type": "ui_slider",
+        "z": "558b96f211177daa",
+        "name": "",
+        "label": "Heupen-grens plank (cm)",
+        "tooltip": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "5",
+        "max": "40",
+        "step": 1,
+        "className": "",
+        "x": 1250,
+        "y": 580,
+        "wires": [
+            [
+                "60b7f376f59e9053"
+            ]
+        ]
+    },
+    {
+        "id": "cc389976991cb42d",
+        "type": "ui_slider",
+        "z": "558b96f211177daa",
+        "name": "",
+        "label": "Doel (reps)",
+        "tooltip": "",
+        "group": "16d2b9ec0217a98c",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "1",
+        "max": "50",
+        "step": 1,
+        "className": "",
+        "x": 1290,
+        "y": 620,
+        "wires": [
+            [
+                "d7458779a0e3480d"
+            ]
+        ]
+    },
+    {
+        "id": "01259b0e5871674c",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "function 2",
+        "func": "msg.payload = \"LOW:\" + msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1460,
+        "y": 500,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "3e7aeb8a73f7ed57",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "function 3",
+        "func": "msg.payload = \"HIGH:\" + msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1460,
+        "y": 540,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "60b7f376f59e9053",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "function 4",
+        "func": "msg.payload = \"SAG:\" + msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1460,
+        "y": 580,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "d7458779a0e3480d",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "function 5",
+        "func": "msg.payload = \"GOAL:\" + msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1460,
+        "y": 620,
+        "wires": [
+            [
+                "b9555b3ec56c07ef"
+            ]
+        ]
+    },
+    {
+        "id": "09bfaaa1acbc6166",
         "type": "global-config",
         "env": [],
         "modules": {
