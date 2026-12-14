@@ -28,6 +28,14 @@
         "responsetimeout": 10000
     },
     {
+        "id": "2038c2a50492d3db",
+        "type": "ui_tab",
+        "name": "Home",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
         "id": "43e78d2d774c79bd",
         "type": "ui_base",
         "theme": {
@@ -124,6 +132,36 @@
         }
     },
     {
+        "id": "d32853ecd2a0933a",
+        "type": "ui_group",
+        "name": "Home",
+        "tab": "2038c2a50492d3db",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "f0159ea644bad593",
+        "type": "ui_tab",
+        "name": "Home",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "15dc9aedb9fb3477",
+        "type": "ui_group",
+        "name": "my dashboard",
+        "tab": "f0159ea644bad593",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
         "id": "86b4a89d66784b28",
         "type": "ui_tab",
         "name": "Training",
@@ -150,8 +188,8 @@
         "property": "payload",
         "action": "",
         "pretty": false,
-        "x": 250,
-        "y": 180,
+        "x": 390,
+        "y": 300,
         "wires": [
             [
                 "943319227e3269b9"
@@ -182,8 +220,8 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 590,
-        "y": 220,
+        "x": 830,
+        "y": 240,
         "wires": []
     },
     {
@@ -210,8 +248,8 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 580,
-        "y": 180,
+        "x": 820,
+        "y": 80,
         "wires": []
     },
     {
@@ -238,8 +276,8 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 600,
-        "y": 260,
+        "x": 840,
+        "y": 380,
         "wires": []
     },
     {
@@ -247,24 +285,39 @@
         "type": "function",
         "z": "558b96f211177daa",
         "name": "function 1",
-        "func": "const dist = { payload: msg.payload.dist, topic: \"Afstand\" };\nconst temp = { payload: msg.payload.temp, topic: \"Temperatuur\" };\nconst raw = { payload: msg.payload.hum, topic: \"Thermistor raw\" };\nreturn [dist, temp, raw];",
-        "outputs": 3,
+        "func": "const dist = { payload: msg.payload.dist, topic: \"Afstand\" };\nconst temp = { payload: msg.payload.temp, topic: \"Temperatuur\" };\nconst raw = { payload: msg.payload.hum, topic: \"Thermistor raw\" };\nconst reps = { payload: msg.payload.reps, topic: \"Reps\"};\nconst plank = {payload: msg.payload.plank, topic: \"Plank\"}; \nreturn [dist, temp, raw, reps, plank ];",
+        "outputs": 5,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 380,
-        "y": 180,
+        "x": 540,
+        "y": 300,
         "wires": [
             [
                 "fe1d418a834702f6",
                 "25bf1276a83d0f53",
+                "87fa7f36fdf1671c",
+                "c6a1f46d90db44b2"
+            ],
+            [
+                "b87d71f35e3e4cc6",
+                "02d9820b2330b8a7",
                 "59f1685539d10c83",
+                "32e234bdf5e70cf3",
+                "3194f8071b9c1418"
+            ],
+            [
+                "7d641f81b11bd212",
                 "49d3a185ef90a64f"
             ],
-            [],
-            []
+            [
+                "54f8c3511b2621b2"
+            ],
+            [
+                "f35b9c0edf473225"
+            ]
         ]
     },
     {
@@ -279,8 +332,8 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 380,
-        "y": 280,
+        "x": 520,
+        "y": 180,
         "wires": []
     },
     {
@@ -289,16 +342,403 @@
         "z": "558b96f211177daa",
         "name": "",
         "serial": "38a31297efabd198",
-        "x": 110,
-        "y": 180,
+        "x": 70,
+        "y": 300,
         "wires": [
             [
-                "6b3f1c2ce800e608"
+                "0a63a75976b63a06"
             ]
         ]
     },
     {
-        "id": "15a5a445ecdca0e0",
+        "id": "87fa7f36fdf1671c",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Afstand nu",
+        "format": "{{msg.payload}} cm",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 830,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "c6a1f46d90db44b2",
+        "type": "ui_chart",
+        "z": "558b96f211177daa",
+        "name": "",
+        "group": "60bd39e5921f5db6",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "label": "Afstand over tijd",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 840,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0a63a75976b63a06",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "Valideer",
+        "func": "const regex = /^\\{\"dist\":\\d+,\"raw\":\\d+,\"temp\":-?\\d+(\\.\\d+)?,\"mode\":[0-2],\"reps\":\\d+,\"plank\":\\d+,\"sag\":[01],\"glitch\":\\d+\\}$/;\n\nconst line = msg.payload.trim();\n\nif (regex.test(line)) {\n    msg.payload = line;\n    return msg;\n\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 220,
+        "y": 300,
+        "wires": [
+            [
+                "6b3f1c2ce800e608",
+                "b19a49a2aa07c2a1"
+            ]
+        ]
+    },
+    {
+        "id": "b19a49a2aa07c2a1",
+        "type": "debug",
+        "z": "558b96f211177daa",
+        "name": "debug 2",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 240,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "9c7b915aa3a78201",
+        "type": "inject",
+        "z": "558b96f211177daa",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"dist\":abc}",
+        "payloadType": "str",
+        "x": 220,
+        "y": 360,
+        "wires": [
+            [
+                "0a63a75976b63a06"
+            ]
+        ]
+    },
+    {
+        "id": "54f8c3511b2621b2",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "reps",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 810,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "f35b9c0edf473225",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "plank",
+        "format": "{{msg.payload}} s",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 810,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "7d641f81b11bd212",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Thermistor raw (0–1023)",
+        "format": "{{msg.payload}} ",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 870,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "b87d71f35e3e4cc6",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Temperatuur",
+        "format": "{{msg.payload}} °C",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 830,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "02d9820b2330b8a7",
+        "type": "ui_chart",
+        "z": "558b96f211177daa",
+        "name": "",
+        "group": "60bd39e5921f5db6",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "label": "Temperatuur over tijd",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 860,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "32e234bdf5e70cf3",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "Temp statistieken",
+        "func": "let history = context.get(\"history\") || [];\nhistory.push(msg.payload);\nif (history.length > 150) {\n    history.shift();\n}\ncontext.set(\"history\", history);\n\nlet min = history[0];\nlet max = history[0];\nlet sum = 0;\nfor (let i = 0; i < history.length; i++) {\n    if (history[i] < min) { min = history[i]; }\n    if (history[i] > max ) { max = history[i]; }\n    sum += history[i];\n}\nlet avg = sum / history.length;\n\nreturn [\n    {payload: min.toFixed(1), topic: \"Min\" },\n    { payload: max.toFixed(1), topic: \"Max\" },\n    { payload: avg.toFixed(1), topic: \"Gemiddelde\" }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 660,
+        "wires": [
+            [
+                "fc356b32a9ead966"
+            ],
+            [
+                "0c8c7a4510af0abe"
+            ],
+            [
+                "168407c2d1964286"
+            ]
+        ]
+    },
+    {
+        "id": "fc356b32a9ead966",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 10,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Min temp (30 s)",
+        "format": "{{msg.payload}} °C",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 840,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "0c8c7a4510af0abe",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 11,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Max temp (30 s)",
+        "format": "{{msg.payload}} °C",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 840,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "168407c2d1964286",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 12,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Gemiddelde temp (30 s)",
+        "format": "{{msg.payload} °C",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 870,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "3194f8071b9c1418",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "Te warm?",
+        "func": "const limit = 26;\n\nlet wasTooHot = context.get(\"wasTooHot\") || false;\nlet tooHot = msg.payload > limit;\ncontext.set(\"wasTooHot\", tooHot);\n\nif (tooHot == true && wasTooHot == false) {\n    return {\n        payload: \"Het is \" + msg.payload + \" °C. Verlucht de kamer en drink water!\",\n        topic: \"Te warm om te trainen\"    \n    };\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 860,
+        "wires": [
+            [
+                "b25607a227d951c4"
+            ]
+        ]
+    },
+    {
+        "id": "b25607a227d951c4",
+        "type": "ui_toast",
+        "z": "558b96f211177daa",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "",
+        "x": 710,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "3b1eb442f8efb2ec",
         "type": "global-config",
         "env": [],
         "modules": {
