@@ -304,8 +304,8 @@
         "type": "function",
         "z": "558b96f211177daa",
         "name": "function 1",
-        "func": "const dist = { payload: msg.payload.dist, topic: \"Afstand\" };\nconst temp = { payload: msg.payload.temp, topic: \"Temperatuur\" };\nconst raw = { payload: msg.payload.hum, topic: \"Thermistor raw\" };\nconst reps = { payload: msg.payload.reps, topic: \"Reps\"};\nconst plank = {payload: msg.payload.plank, topic: \"Plank\"}; \nreturn [dist, temp, raw, reps, plank ];",
-        "outputs": 5,
+        "func": "const dist = { payload: msg.payload.dist, topic: \"Afstand\" };\nconst temp = { payload: msg.payload.temp, topic: \"Temperatuur\" };\nconst raw = { payload: msg.payload.hum, topic: \"Thermistor raw\" };\nconst reps = { payload: msg.payload.reps, topic: \"Reps\"};\nconst plank = {payload: msg.payload.plank, topic: \"Plank\"}; \nconst sag = { payload: msg.payload.sag, topic: \"Sag\" }; \nreturn [dist, temp, raw, reps, plank, sag];",
+        "outputs": 6,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
@@ -332,10 +332,14 @@
                 "49d3a185ef90a64f"
             ],
             [
-                "54f8c3511b2621b2"
+                "54f8c3511b2621b2",
+                "2fd248527f5075a6"
             ],
             [
                 "f35b9c0edf473225"
+            ],
+            [
+                "8ebe50edbe98b593"
             ]
         ]
     },
@@ -633,7 +637,7 @@
         "type": "function",
         "z": "558b96f211177daa",
         "name": "Temp statistieken",
-        "func": "let history = context.get(\"history\") || [];\nhistory.push(msg.payload);\nif (history.length > 150) {\n    history.shift();\n}\ncontext.set(\"history\", history);\n\nlet min = history[0];\nlet max = history[0];\nlet sum = 0;\nfor (let i = 0; i < history.length; i++) {\n    if (history[i] < min) { min = history[i]; }\n    if (history[i] > max ) { max = history[i]; }\n    sum += history[i];\n}\nlet avg = sum / history.length;\n\nreturn [\n    {payload: min.toFixed(1), topic: \"Min\" },\n    { payload: max.toFixed(1), topic: \"Max\" },\n    { payload: avg.toFixed(1), topic: \"Gemiddelde\" }\n];",
+        "func": "if (msg.payload === \"RESET\") {\n    context.set(\"history\", []); \n    return null;\n}\n\nlet history = context.get(\"history\") || [];\nhistory.push(msg.payload);\nif (history.length > 150) {\n    history.shift();\n}\ncontext.set(\"history\", history);\n\nlet min = history[0];\nlet max = history[0];\nlet sum = 0;\nfor (let i = 0; i < history.length; i++) {\n    if (history[i] < min) { min = history[i]; }\n    if (history[i] > max ) { max = history[i]; }\n    sum += history[i];\n}\nlet avg = sum / history.length;\n\nreturn [\n    {payload: min.toFixed(1), topic: \"Min\" },\n    { payload: max.toFixed(1), topic: \"Max\" },\n    { payload: avg.toFixed(1), topic: \"Gemiddelde\" }\n];",
         "outputs": 3,
         "timeout": 0,
         "noerr": 0,
@@ -706,7 +710,7 @@
         "height": 0,
         "name": "",
         "label": "Gemiddelde temp (30 s)",
-        "format": "{{msg.payload} °C",
+        "format": "{{msg.payload}} °C",
         "layout": "row-spread",
         "className": "",
         "style": false,
@@ -729,8 +733,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 540,
-        "y": 860,
+        "x": 560,
+        "y": 820,
         "wires": [
             [
                 "b25607a227d951c4"
@@ -752,8 +756,8 @@
         "className": "",
         "topic": "",
         "name": "",
-        "x": 710,
-        "y": 860,
+        "x": 810,
+        "y": 820,
         "wires": []
     },
     {
@@ -762,8 +766,8 @@
         "z": "558b96f211177daa",
         "name": "",
         "serial": "38a31297efabd198",
-        "x": 1650,
-        "y": 420,
+        "x": 1590,
+        "y": 300,
         "wires": []
     },
     {
@@ -786,8 +790,8 @@
         "payloadType": "str",
         "topic": "topic",
         "topicType": "msg",
-        "x": 1300,
-        "y": 240,
+        "x": 1240,
+        "y": 120,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -814,8 +818,8 @@
         "payloadType": "str",
         "topic": "topic",
         "topicType": "msg",
-        "x": 1310,
-        "y": 280,
+        "x": 1250,
+        "y": 160,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -842,8 +846,8 @@
         "payloadType": "str",
         "topic": "topic",
         "topicType": "msg",
-        "x": 1280,
-        "y": 320,
+        "x": 1220,
+        "y": 200,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -870,11 +874,14 @@
         "payloadType": "str",
         "topic": "topic",
         "topicType": "msg",
-        "x": 1310,
-        "y": 360,
+        "x": 1250,
+        "y": 240,
         "wires": [
             [
-                "b9555b3ec56c07ef"
+                "b9555b3ec56c07ef",
+                "2fd248527f5075a6",
+                "8ebe50edbe98b593",
+                "32e234bdf5e70cf3"
             ]
         ]
     },
@@ -897,8 +904,8 @@
         "max": "30",
         "step": 1,
         "className": "",
-        "x": 1280,
-        "y": 500,
+        "x": 1220,
+        "y": 380,
         "wires": [
             [
                 "01259b0e5871674c"
@@ -924,8 +931,8 @@
         "max": "60",
         "step": 1,
         "className": "",
-        "x": 1270,
-        "y": 540,
+        "x": 1210,
+        "y": 420,
         "wires": [
             [
                 "3e7aeb8a73f7ed57"
@@ -951,8 +958,8 @@
         "max": "40",
         "step": 1,
         "className": "",
-        "x": 1250,
-        "y": 580,
+        "x": 1190,
+        "y": 460,
         "wires": [
             [
                 "60b7f376f59e9053"
@@ -978,8 +985,8 @@
         "max": "50",
         "step": 1,
         "className": "",
-        "x": 1290,
-        "y": 620,
+        "x": 1230,
+        "y": 500,
         "wires": [
             [
                 "d7458779a0e3480d"
@@ -990,7 +997,7 @@
         "id": "01259b0e5871674c",
         "type": "function",
         "z": "558b96f211177daa",
-        "name": "function 2",
+        "name": "Maak LOW-commando",
         "func": "msg.payload = \"LOW:\" + msg.payload;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -998,8 +1005,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1460,
-        "y": 500,
+        "x": 1450,
+        "y": 380,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -1010,7 +1017,7 @@
         "id": "3e7aeb8a73f7ed57",
         "type": "function",
         "z": "558b96f211177daa",
-        "name": "function 3",
+        "name": "Maak HIGH-commando",
         "func": "msg.payload = \"HIGH:\" + msg.payload;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -1018,8 +1025,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1460,
-        "y": 540,
+        "x": 1450,
+        "y": 420,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -1030,7 +1037,7 @@
         "id": "60b7f376f59e9053",
         "type": "function",
         "z": "558b96f211177daa",
-        "name": "function 4",
+        "name": "Maak SAG-commando",
         "func": "msg.payload = \"SAG:\" + msg.payload;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -1038,8 +1045,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1460,
-        "y": 580,
+        "x": 1440,
+        "y": 460,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -1050,7 +1057,7 @@
         "id": "d7458779a0e3480d",
         "type": "function",
         "z": "558b96f211177daa",
-        "name": "function 5",
+        "name": "Maak GOAL-commando",
         "func": "msg.payload = \"GOAL:\" + msg.payload;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -1058,8 +1065,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1460,
-        "y": 620,
+        "x": 1450,
+        "y": 500,
         "wires": [
             [
                 "b9555b3ec56c07ef"
@@ -1067,7 +1074,137 @@
         ]
     },
     {
-        "id": "09bfaaa1acbc6166",
+        "id": "097863cdd53d521f",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 13,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Tempo laatste rep",
+        "format": "{{msg.payload}} s",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1430,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "009423960464d776",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 14,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Gemiddeld tempo (5 reps)",
+        "format": "{{msg.payload}} s",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1450,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "083ec5ad327d7795",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 15,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Trend",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1390,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "2fd248527f5075a6",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "Rep-tempo",
+        "func": "if (msg.payload === \"RESET\") {\n    context.set(\"tempos\", []);\n    context.set(\"lastReps\", 0);\n    context.set(\"lastTime\", 0);\n    return [{ payload: \"-\"}, { payload: \"-\" }, { payload: \"-\" }];\n}\n\nlet reps = msg.payload;\nlet lastReps = context.get(\"lastReps\") || 0;\nlet lastTime = context.get(\"lastTime\") || 0;\nlet tempos = context.get(\"tempos\") || [];\n\nif (reps < lastReps) {\n    tempos = [];\n    lastTime = 0;\n}\n\nif (reps > lastReps) {\n    let now = Date.now();\n    if (lastTime > 0) {\n        tempos.push((now - lastTime) / 1000);\n        if (tempos.length > 5) {\n            tempos.shift();\n        }\n    }\n    lastTime = now;\n}\n\ncontext.set(\"lastReps\", reps);\ncontext.set(\"lastTime\", lastTime);\ncontext.set(\"tempos\", tempos);\n\nif (tempos.length === 0) {\n    return null;\n}\n\nlet last = tempos[tempos.length -1];\nlet sum = 0;\nfor (let i = 0; i < tempos.length; i++) {\n    sum += tempos[i];\n}\nlet avg = sum / tempos.length;\n\nlet trend = \"→ stabiel\";\nif (last > avg * 1.15) {\n    trend = \"↓ trager, je wordt moe\";\n} else if (last < avg * 0.85) {\n    trend = \"↑ sneller\";\n}\n\n\nreturn [\n    { payload: last.toFixed(1) },\n    { payload: avg.toFixed(1) },\n    { payload: trend }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1190,
+        "y": 620,
+        "wires": [
+            [
+                "097863cdd53d521f"
+            ],
+            [
+                "009423960464d776"
+            ],
+            [
+                "083ec5ad327d7795"
+            ]
+        ]
+    },
+    {
+        "id": "8ebe50edbe98b593",
+        "type": "function",
+        "z": "558b96f211177daa",
+        "name": "Heupen-teller",
+        "func": "if (msg.payload === \"RESET\") {\n    context.set(\"count\", 0);\n    context.set(\"was\", 0);\n    return {payload: 0 };\n}\n\nlet was = context.get(\"was\") || 0;\nlet count = context.get(\"count\") || 0;\n\nif (msg.payload == 1 && was == 0) {\n    count ++;\n}\ncontext.set (\"was\", msg.payload);\ncontext.set(\"count\", count);\nreturn { payload: count };\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1200,
+        "y": 760,
+        "wires": [
+            [
+                "102016a1c85170f2"
+            ]
+        ]
+    },
+    {
+        "id": "102016a1c85170f2",
+        "type": "ui_text",
+        "z": "558b96f211177daa",
+        "group": "60bd39e5921f5db6",
+        "order": 16,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Heupen gezakt",
+        "format": "{{msg.payload}} keer",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1420,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "7a8cd9afc7886211",
         "type": "global-config",
         "env": [],
         "modules": {
