@@ -32,7 +32,8 @@ int plankMax = 50;     // dichter dan 50cm = plank
 int sagLimit = 15;     // dichter dan 15cm = heupen te veel gezakt
 
 
-int reps = 0;           // # herhalingen
+int reps = 0;   // # herhalingen
+int goal = 10; // doel # reps, aanpassen in dashboard
 unsigned long lastRepTime = 0; // wnr vorige rep geteld
 bool isDown = false;    // nu beneden of niet?
 
@@ -44,6 +45,7 @@ bool hipsSag = false;             // zakken heupen?
 
 void setup() {
   Serial.begin(9600);
+  Serial.setTimeout(50);        // max 50ms wachten op command
   pinMode(TRIG_PIN, OUTPUT);    // trig stuurt signaal
   pinMode(ECHO_PIN, INPUT);     // echo ontvangt signaal
   pinMode(THERM_PIN, INPUT);    // thermistor wordt gelezen
@@ -53,6 +55,8 @@ void setup() {
 
 void loop() {
   unsigned long now = millis();   // geeft # ms sinds arduino aanstaat, opgeslagen in now
+  
+  readCommand();     // checken Node-RED
 
   if (now - lastDistTime >= DIST_INTERVAL) { 
     lastDistTime = now;
@@ -141,6 +145,9 @@ void countReps(int low, int high, unsigned long now) {
     if (now - lastRepTime >= 400) {
       reps++;   // +1 rep
       tone(BUZZER_PIN, 1500, 80);   // kort hoog piepje bij elke rep
+      if (reps == goal) {
+      tone(BUZZER_PIN, 2000, 600);   // lange hoge toon = doel bereikt
+      }
       lastRepTime = now;
     }
   }
@@ -193,4 +200,46 @@ void sendJson() {
   Serial.print(",\"glitch\":");
   Serial.print(glitches);
   Serial.println("}");
+}
+
+
+void readCommand() {
+// leest node-RED commando & voert uit
+  if (Serial.available() > 0) {                 // iets binnengekomen?
+    String cmd = Serial.readStringUntil('\n');  // lees tot einde vd lijn
+    cmd.trim();                                 // spaties & enters weg
+
+    if (cmd.startsWith("MODE:")) {
+      mode = cmd.substring(5).toInt();          // getal na "MODE:"
+      resetExercise();
+    } else if (cmd == "RESET") {
+      resetExercise();
+    } else if (cmd.startsWith("LOW:")) {
+      if (mode == 2) {
+        customLow = cmd.substring(4).toInt();
+      } else {
+        pushLow = cmd.substring(4).toInt();
+      }
+    } else if (cmd.startsWith("HIGH:")) {
+      if (mode == 2) {
+        customHigh = cmd.substring(5).toInt();
+      } else {
+        pushHigh = cmd.substring(5).toInt();
+      }
+    } else if (cmd.startsWith("SAG:")) {
+      sagLimit = cmd.substring(4).toInt();
+    } else if (cmd.startsWith("GOAL:")) {
+      goal = cmd.substring(5).toInt();
+    }
+  }
+}
+
+void resetExercise() {
+// zet alles v oef terug op 0
+  reps = 0;
+  isDown = false;
+  planking = false;
+  plankSeconds = 0;
+  hipsSag = false;
+  glitches = 0;
 }
