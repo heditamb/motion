@@ -28,29 +28,23 @@
         "responsetimeout": 10000
     },
     {
-        "id": "2038c2a50492d3db",
-        "type": "ui_tab",
-        "name": "Home",
-        "icon": "dashboard",
-        "disabled": false,
-        "hidden": false
-    },
-    {
         "id": "43e78d2d774c79bd",
         "type": "ui_base",
         "theme": {
-            "name": "theme-light",
+            "name": "theme-dark",
             "lightTheme": {
                 "default": "#0094CE",
                 "baseColor": "#0094CE",
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
-                "edited": false
+                "edited": true,
+                "reset": false
             },
             "darkTheme": {
                 "default": "#097479",
-                "baseColor": "#097479",
+                "baseColor": "#8b5cf6",
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
-                "edited": false
+                "edited": true,
+                "reset": false
             },
             "customTheme": {
                 "name": "Untitled Theme 1",
@@ -60,16 +54,16 @@
             },
             "themeState": {
                 "base-color": {
-                    "default": "#0094CE",
-                    "value": "#0094CE",
-                    "edited": false
+                    "default": "#097479",
+                    "value": "#8b5cf6",
+                    "edited": true
                 },
                 "page-titlebar-backgroundColor": {
-                    "value": "#0094CE",
+                    "value": "#8b5cf6",
                     "edited": false
                 },
                 "page-backgroundColor": {
-                    "value": "#fafafa",
+                    "value": "#111111",
                     "edited": false
                 },
                 "page-sidebar-backgroundColor": {
@@ -77,27 +71,27 @@
                     "edited": false
                 },
                 "group-textColor": {
-                    "value": "#1bbfff",
+                    "value": "#bfa4fa",
                     "edited": false
                 },
                 "group-borderColor": {
-                    "value": "#ffffff",
+                    "value": "#555555",
                     "edited": false
                 },
                 "group-backgroundColor": {
-                    "value": "#ffffff",
+                    "value": "#333333",
                     "edited": false
                 },
                 "widget-textColor": {
-                    "value": "#111111",
+                    "value": "#eeeeee",
                     "edited": false
                 },
                 "widget-backgroundColor": {
-                    "value": "#0094ce",
+                    "value": "#8b5cf6",
                     "edited": false
                 },
                 "widget-borderColor": {
-                    "value": "#ffffff",
+                    "value": "#333333",
                     "edited": false
                 },
                 "base-font": {
@@ -132,36 +126,6 @@
         }
     },
     {
-        "id": "d32853ecd2a0933a",
-        "type": "ui_group",
-        "name": "Home",
-        "tab": "2038c2a50492d3db",
-        "order": 1,
-        "disp": true,
-        "width": 6,
-        "collapse": false,
-        "className": ""
-    },
-    {
-        "id": "f0159ea644bad593",
-        "type": "ui_tab",
-        "name": "Home",
-        "icon": "dashboard",
-        "disabled": false,
-        "hidden": false
-    },
-    {
-        "id": "15dc9aedb9fb3477",
-        "type": "ui_group",
-        "name": "my dashboard",
-        "tab": "f0159ea644bad593",
-        "order": 1,
-        "disp": true,
-        "width": 6,
-        "collapse": false,
-        "className": ""
-    },
-    {
         "id": "86b4a89d66784b28",
         "type": "ui_tab",
         "name": "Training",
@@ -174,7 +138,7 @@
         "type": "ui_group",
         "name": "Live",
         "tab": "86b4a89d66784b28",
-        "order": 1,
+        "order": 2,
         "disp": true,
         "width": 6,
         "collapse": false,
@@ -200,6 +164,17 @@
         "className": ""
     },
     {
+        "id": "7567848240eff78b",
+        "type": "ui_group",
+        "name": "Motion",
+        "tab": "86b4a89d66784b28",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
         "id": "6b3f1c2ce800e608",
         "type": "json",
         "z": "558b96f211177daa",
@@ -211,7 +186,8 @@
         "y": 300,
         "wires": [
             [
-                "943319227e3269b9"
+                "943319227e3269b9",
+                "5ee51fc128f766f2"
             ]
         ]
     },
@@ -1204,7 +1180,28 @@
         "wires": []
     },
     {
-        "id": "7a8cd9afc7886211",
+        "id": "5ee51fc128f766f2",
+        "type": "ui_template",
+        "z": "558b96f211177daa",
+        "group": "7567848240eff78b",
+        "name": "",
+        "order": 0,
+        "width": "6",
+        "height": "5",
+        "format": "<!-- Motion-kaart: modus, reps, plank & houding -->\n<div class=\"motion-card\">\n    <div class=\"motion-title\">MOTION</div> \n\n<!-- modus als woord ipv getal -->\n    <div class=\"motion-mode\">\n        {{ msg.payload.mode == 0 ? 'Push-ups' : (msg.payload.mode == 1 ? 'Plank' : 'Eigen oefening') }}\n    </div>\n\n<!-- push-ups & eigen oefs: #reps -->\n    <div class=\"motion-big\" ng-if=\"msg.payload.mode != 1\">\n        {{ msg.payload.reps }} <span>reps</span>\n    </div>\n<!-- plank: #sec -->\n    <div class=\"motion-big\" ng-if=\"msg.payload.mode == 1\">\n        {{ msg.payload.plank}} <span>sec</span>\n    </div>\n\n<!-- groen = goede houding / rood = heupen zakken -->\n    <div class=\"motion-status\" ng-class=\"{'bad' : msg.payload.sag == 1 }\">\n        {{ msg.payload.sag == 1 ? 'Heupen zakken!' : 'Goede houding!' }}\n    </div>\n </div>\n\n <style>\n /* kaart zelf */\n    .motion-card{\n        background: linear-gradient(135deg, #111111, #2b2b2b);\n        border-radius: 16px;\n        padding: 16px;\n        text-align: center;\n        color: #ffffff;\n        font-family: Arial, sans-serif;\n    }\n    .motion-title {\n        font-size: 14px;\n        letter-spacing: 4px;\n        color: #8b5cf6;\n    }\n    .motion-mode {\n    /* naam oefening */\n        font-size: 20px;\n        margin-top: 8px;\n    }\n    .motion-big {\n    /* groot getal: reps / secs */\n        font-size: 64px;\n        font-weight: bold;\n        margin: 8px 0;\n    }\n    .motion-big span {\n    /* 'reps'/'sec' naast getal */\n        font-size: 18px;\n        color: #aaaaaa;\n    }\n    .motion-status {\n        display: inline-block;\n        padding: 6px 16px;\n        border-radius: 20px;\n        background-color: #22c55e;\n    }\n    .motion-status.bad {\n        background-color: #ef4444;\n    }\n</style>\n\n",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 120,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4aaa73838b9aae7a",
         "type": "global-config",
         "env": [],
         "modules": {
